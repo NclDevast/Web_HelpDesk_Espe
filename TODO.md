@@ -144,8 +144,8 @@ Proyecto/
   - >= 2 usuarios (1 admin/técnico, 1 usuario final) con `password_hash`.
   - >= 15 tickets con estados/prioridades variados, comentarios anidados y fechas que permiten probar SLA (en tiempo / por vencer / vencido).
   - Genera QR por activo (payload URL con `?codigo=` apuntando a `APP_URL`).
-- [ ] **STOP / PRUEBA 2 (usuario):** ejecutar `php setup/seed.php` y verificar en MongoDB (Compass/mongosh) documentos, anidamiento de comentarios y tipos de datos. Confirmar también que se generaron QRs en `public/uploads/qr/`.
-- [ ] Commit tras aprobación.
+- [x] **PRUEBA 2 (usuario):** seed ejecutado correctamente; inserta la cantidad de datos esperada.
+- [x] Commit tras aprobación.
 
 ### FASE 3 — API REST (PHP) + pruebas Postman (por endpoint)
 > Regla de trabajo: **por cada endpoint/grupo se espera prueba del usuario en Postman antes de seguir**.
