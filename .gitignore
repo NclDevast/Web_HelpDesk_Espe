@@ -1,0 +1,29 @@
+# --- Entorno / secretos ---
+.env
+.env.local
+.env.*.local
+
+# --- Dependencias PHP (Composer) ---
+/vendor/
+
+# --- Logs / runtime ---
+*.log
+/tmp/
+.cache/
+
+# --- SO / editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Archivos generados ---
+/public/uploads/
+/exports/*.pdf
+
+# --- Misc ---
+*.bak
+*.tmp
