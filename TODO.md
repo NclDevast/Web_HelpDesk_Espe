@@ -134,16 +134,17 @@ Proyecto/
   - crea índices: `usuarios.email` único, `activos.codigo` único, `tickets.estado`, `tickets.prioridad`, `tickets.tecnico_id`, `tickets.fecha_creacion`.
 - [x] Crear script de verificación de conexión (`setup/test_connection.php`).
 - [x] Crear `.env` local (localhost) — **no versionado**.
-- [ ] **STOP / PRUEBA 1 (usuario):** habilitar `ext-mongodb`, instalar MongoDB local, ejecutar `composer install`, luego probar `php setup/test_connection.php` y `php setup/install.php`. Confirmar que crea colecciones e índices correctamente.
-- [ ] Subir avance al repo local (commit) solo tras aprobación.
+- [x] **PRUEBA 1 (usuario):** conexión y `install.php` probados con éxito (MongoDB local + `ext-mongodb` v2 + `mongodb/mongodb` v2).
+- [x] Subir avance al repo local (commit) tras aprobación.
 
 ### FASE 2 — Colecciones y datos semilla
-- [ ] Ajustar esquemas/validaciones según pruebas reales.
-- [ ] Crear `setup/seed.php` con datos semilla:
+- [x] Ajustar esquemas/validaciones según pruebas reales (base inicial lista en `install.php`).
+- [x] Crear `setup/seed.php` con datos semilla:
   - >= 10 activos (tipos variados: laptop, proyector, impresora, switch).
   - >= 2 usuarios (1 admin/técnico, 1 usuario final) con `password_hash`.
-  - >= 15 tickets con estados/prioridades variados, comentarios anidados y fechas que permitan probar SLA (en tiempo / por vencer / vencido).
-- [ ] **STOP / PRUEBA 2 (usuario):** ejecutar seed y verificar en MongoDB (Atlas/Compass/mongosh) documentos, anidamiento de comentarios y tipos de datos.
+  - >= 15 tickets con estados/prioridades variados, comentarios anidados y fechas que permiten probar SLA (en tiempo / por vencer / vencido).
+  - Genera QR por activo (payload URL con `?codigo=` apuntando a `APP_URL`).
+- [ ] **STOP / PRUEBA 2 (usuario):** ejecutar `php setup/seed.php` y verificar en MongoDB (Compass/mongosh) documentos, anidamiento de comentarios y tipos de datos. Confirmar también que se generaron QRs en `public/uploads/qr/`.
 - [ ] Commit tras aprobación.
 
 ### FASE 3 — API REST (PHP) + pruebas Postman (por endpoint)

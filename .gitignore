@@ -20,9 +20,11 @@ desktop.ini
 *.swp
 *.swo
 
-# --- Archivos generados ---
-/public/uploads/
-/exports/*.pdf
+# --- Archivos generados (mantener carpetas) ---
+/public/uploads/qr/*
+!/public/uploads/qr/.gitkeep
+/exports/*
+!/exports/.gitkeep
 
 # --- Misc ---
 *.bak
