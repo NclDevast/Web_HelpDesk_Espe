@@ -151,11 +151,11 @@ Proyecto/
 > Regla de trabajo: **por cada endpoint/grupo se espera prueba del usuario en Postman antes de seguir**.
 
 #### 3.1 Auth (Módulo A)
-- [ ] `POST /api/auth.php?action=login` (body JSON: email, password) -> 200/401.
-- [ ] `POST /api/auth.php?action=logout` -> 200.
-- [ ] `GET /api/auth.php?action=me` -> usuario actual / 401.
-- [ ] Middleware/helper de autorización por rol (`admin_tecnico`, `usuario_final`).
-- [ ] **STOP / PRUEBA 3.1:** Postman login/logout/me, credenciales inválidas, acceso sin sesión.
+- [x] `POST /api/auth.php?action=login` (body JSON: email, password) -> 200/401.
+- [x] `POST /api/auth.php?action=logout` -> 200.
+- [x] `GET /api/auth.php?action=me` -> usuario actual / 401.
+- [x] Middleware/helper de autorización por rol (`admin_tecnico`, `usuario_final`).
+- [x] **PRUEBA 3.1:** Postman login/logout/me, credenciales inválidas, acceso sin sesión (validado por usuario).
 
 #### 3.2 Activos + QR (Módulo B)
 - [ ] `GET /api/activos.php` (listar; filtros opcionales).
