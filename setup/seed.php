@@ -15,10 +15,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/qr.php';
 
-use chillerlan\QRCode\QRCode;
-use chillerlan\QRCode\QROptions;
-use chillerlan\QRCode\Output\QROutputInterface;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
 
@@ -40,60 +38,21 @@ function hours_to_ms(int $hours): int
     return $hours * 60 * 60 * 1000;
 }
 
-function qr_payload_for_code(string $codigo): string
-{
-    $base = rtrim(env_str('APP_URL', 'http://localhost:8000'), '/');
-    // Payload URL (funciona con lector común de teléfono). También incluye codigo como query.
-    return $base . '/public/scan.html?codigo=' . rawurlencode($codigo);
-}
-
-function generate_qr_file(string $payload, string $filePath): void
-{
-    $dir = dirname($filePath);
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
-    }
-
-    $options = new QROptions();
-    $options->outputBase64 = false;
-    $options->scale = 6;
-    $options->quietzoneSize = 2;
-
-    // Prefer PNG (GD disponible en XAMPP). Fallback a SVG.
-    if (extension_loaded('gd')) {
-        $options->outputType = QROutputInterface::GDIMAGE_PNG;
-        (new QRCode($options))->render($payload, $filePath);
-        return;
-    }
-
-    $options->outputType = QROutputInterface::MARKUP_SVG;
-    $svgPath = preg_replace('/\.png$/i', '.svg', $filePath) ?? ($filePath . '.svg');
-    (new QRCode($options))->render($payload, $svgPath);
-}
-
 function ensure_qr_for_activo(array $activo): array
 {
     $codigo = $activo['codigo'];
-    $payload = qr_payload_for_code($codigo);
-    $relativePng = 'public/uploads/qr/' . $codigo . '.png';
-    $absolutePng = dirname(__DIR__) . '/' . $relativePng;
 
     try {
-        generate_qr_file($payload, $absolutePng);
-        // Si GD no estaba disponible, pudo haberse creado .svg
-        if (!file_exists($absolutePng)) {
-            $svg = preg_replace('/\.png$/i', '.svg', $absolutePng);
-            if ($svg && file_exists($svg)) {
-                $relativePng = preg_replace('/\.png$/i', '.svg', $relativePng);
-            }
-        }
+        $qr = generate_qr_for_activo($codigo);
+        $activo['qr_payload'] = $qr['payload'];
+        $activo['qr_path'] = $qr['path'];
     } catch (Throwable $e) {
         // No bloquear seed por QR; se puede regenerar luego
+        $activo['qr_payload'] = qr_payload_for_code($codigo);
+        $activo['qr_path'] = 'public/uploads/qr/' . $codigo . '.png';
         $activo['qr_error'] = $e->getMessage();
     }
 
-    $activo['qr_payload'] = $payload;
-    $activo['qr_path'] = $relativePng;
     return $activo;
 }
 

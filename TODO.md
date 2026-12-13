@@ -158,14 +158,15 @@ Proyecto/
 - [x] **PRUEBA 3.1:** Postman login/logout/me, credenciales inválidas, acceso sin sesión (validado por usuario).
 
 #### 3.2 Activos + QR (Módulo B)
-- [ ] `GET /api/activos.php` (listar; filtros opcionales).
-- [ ] `GET /api/activos.php?codigo=ACT-...` (búsqueda por código para flujo QR).
-- [ ] `GET /api/activos.php?id=...` (detalle).
-- [ ] `POST /api/activos.php` (crear activo; genera código QR del activo).
-- [ ] `PUT/PATCH /api/activos.php?id=...` (actualizar).
-- [ ] `DELETE /api/activos.php?id=...` (eliminar/desactivar).
-- [ ] Generación QR con librería Composer (payload = código único o URL de consulta). Guardar/servir de forma compatible con entorno local.
-- [ ] **STOP / PRUEBA 3.2:** Postman CRUD + búsqueda por código; confirmar que se genera el QR.
+- [x] `GET /api/activos.php` (listar; filtros opcionales).
+- [x] `GET /api/activos.php?codigo=ACT-...` (búsqueda por código para flujo QR + historial).
+- [x] `GET /api/activos.php?id=...` (detalle).
+- [x] `POST /api/activos.php` (crear activo; genera código QR del activo).
+- [x] `PUT/PATCH /api/activos.php?id=...` (actualizar).
+- [x] `DELETE /api/activos.php?id=...` (eliminar/desactivar; bloquea si tiene tickets salvo `force=1`).
+- [x] `POST /api/activos.php?action=regenerar_qr&id=...` (regenerar QR).
+- [x] Generación QR con librería Composer (payload = URL con `?codigo=`). Guardar/servir de forma compatible con entorno local (`config/qr.php` compartido con seed).
+- [x] **PRUEBA 3.2:** Postman CRUD + búsqueda por código + regeneración QR (validado por usuario). Los endpoints aceptan `id` (ObjectId) o `codigo` (`ACT-...`).
 
 #### 3.3 Tickets + SLA + comentarios (Módulo D)
 - [ ] `GET /api/tickets.php` (listar; filtros por estado/prioridad/técnico/activo).
