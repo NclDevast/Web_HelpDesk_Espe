@@ -212,6 +212,21 @@ Proyecto/
 - [ ] Endpoint/acción para generar/descargar Acta de Cierre en PDF (`dompdf/dompdf`) con: datos ticket, activo, historial comentarios, QR del equipo, espacio de firma/conformidad.
 - [ ] **STOP / PRUEBA 6:** demo real de lectura QR (al menos una modalidad) + descarga de PDF.
 
+### SEGURIDAD TRANSVERSAL — XSS, sesión y cookies
+> Proyecto académico: medidas básicas y razonables, sin sobre-ingeniería.
+
+- [x] Sesión endurecida en `config/bootstrap.php`: `session.use_strict_mode`, `session.use_only_cookies`, cookie `HttpOnly`, `SameSite=Lax`, `Secure` si HTTPS.
+- [x] `session_regenerate_id(true)` al iniciar sesión (mitiga fijación de sesión).
+- [x] Logout destruye datos de sesión y **elimina la cookie** con los mismos parámetros (`samesite`, `path`, etc.).
+- [x] Expiración por inactividad (2 h) en `require_auth()`.
+- [x] Cabeceras de seguridad básicas: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`.
+- [x] Helper `clean_text()` en backend: recorta, elimina caracteres de control y limita longitud de entradas.
+- [ ] Aplicar `clean_text()` en todos los campos de texto de las APIs (activos, tickets, comentarios).
+- [ ] **XSS en frontend:** escapar SIEMPRE al renderizar datos con `textContent` o helper `escapeHtml()` (nunca `innerHTML` con datos de usuario/API).
+- [ ] Validar/whitelist de parámetros de URL (`estado`, `prioridad`, `tipo`, etc.) y rechazar valores fuera del dominio permitido.
+- [ ] (Opcional) CSP básica en frontend para bloquear scripts inline no confiables.
+- [ ] No exponer `password_hash` ni datos sensibles en respuestas JSON (ya cubierto en `public_user`).
+
 ### FASE 7 — Revisión, hardening y entregables
 - [ ] Validaciones de entrada (backend y frontend).
 - [ ] Manejo uniforme de errores JSON y códigos HTTP.

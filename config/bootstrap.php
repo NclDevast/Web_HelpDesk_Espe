@@ -39,8 +39,19 @@ if (file_exists($rootDir . '/.env')) {
 $tz = $_ENV['APP_TIMEZONE'] ?? $_SERVER['APP_TIMEZONE'] ?? 'America/Guayaquil';
 date_default_timezone_set($tz);
 
-// Sesión (para auth local/túnel)
+// Cabeceras de seguridad básicas (mitigan XSS/clickjacking/sniffing)
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: no-referrer');
+}
+
+// Sesión endurecida (para auth local/túnel)
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.cookie_httponly', '1');
+
     $cookieSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     session_set_cookie_params([
         'lifetime' => 0,
@@ -141,6 +152,17 @@ function require_auth(): array
     if (!$user) {
         json_error('UNAUTHORIZED', 'Debes iniciar sesión.', null, 401);
     }
+
+    // Expiración por inactividad (2 horas)
+    $timeout = 2 * 60 * 60;
+    $last = (int) ($_SESSION['last_activity'] ?? 0);
+    if ($last > 0 && (time() - $last) > $timeout) {
+        $_SESSION = [];
+        session_destroy();
+        json_error('SESSION_EXPIRED', 'La sesión expiró por inactividad. Inicia sesión de nuevo.', null, 401);
+    }
+    $_SESSION['last_activity'] = time();
+
     return $user;
 }
 
@@ -172,6 +194,20 @@ function env_bool(string $key, bool $default = false): bool
 {
     $val = env_str($key, $default ? 'true' : 'false');
     return in_array(strtolower($val), ['1', 'true', 'yes', 'on'], true);
+}
+
+/**
+ * Limpia texto de entrada: recorta, elimina caracteres de control y limita longitud.
+ * No escapa HTML: el escapado se hace al renderizar en el frontend (evita XSS).
+ */
+function clean_text(string $value, int $max = 2000): string
+{
+    $value = trim($value);
+    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $value) ?? '';
+    if (mb_strlen($value) > $max) {
+        $value = mb_substr($value, 0, $max);
+    }
+    return $value;
 }
 
 // Errores como JSON (útil para API; en scripts CLI también sirve)
