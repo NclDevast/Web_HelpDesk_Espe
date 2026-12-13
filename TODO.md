@@ -180,16 +180,19 @@ Proyecto/
 - [x] Corrección: `action=estado` también acepta `estado` por query string (antes solo body, por eso un cambio vía URL no persistía).
 - [x] Corrección: el SLA se congela en `fecha_resolucion`/`fecha_cierre` para tickets `resuelto`/`cerrado` (antes el temporizador seguía corriendo).
 - [x] **PRUEBA 3.3:** Postman crear ticket por prioridad, cambiar estados, agregar comentarios y verificar SLA (validado por usuario).
-- [ ] Ajustar fechas del seed para que los KPIs/SLA de demo sean creíbles (relativas a la fecha actual).
+- [x] Ajustar fechas del seed para que los KPIs/SLA de demo sean creíbles (relativas a la fecha actual; incluye cumplidos e incumplidos y varias semanas).
 
 #### 3.4 Dashboard / agregaciones (Módulo E - API)
-- [ ] `GET /api/dashboard.php?reporte=estado` -> dona (conteo por estado).
-- [ ] `GET /api/dashboard.php?reporte=tecnicos` -> barras (tickets atendidos por técnico).
-- [ ] `GET /api/dashboard.php?reporte=sla` -> líneas/barras agrupadas (cumplimiento vs incumplimiento por semana/mes).
-- [ ] `GET /api/dashboard.php?reporte=resumen` -> KPIs (totales, vencidos, etc.).
-- [ ] Implementar con **MongoDB aggregation pipelines** (`$group`, `$match`, `$dateToString`, `$cond`, etc.).
-- [ ] **STOP / PRUEBA 3.4:** Postman validar JSON de agregaciones y coherencia con datos semilla.
-- [ ] Commit tras aprobación.
+- [x] `GET /api/dashboard.php?reporte=estado` -> dona (conteo por estado + colores).
+- [x] `GET /api/dashboard.php?reporte=tecnicos` -> barras (tickets atendidos por técnico).
+- [x] `GET /api/dashboard.php?reporte=sla&periodo=mes|semana` -> barras agrupadas (cumplimiento vs incumplimiento).
+- [x] `GET /api/dashboard.php?reporte=resumen` -> KPIs (totales, backlog, vencidos, por vencer, % SLA).
+- [x] `GET /api/dashboard.php?reporte=todos` -> todo en una sola respuesta (útil para el dashboard).
+- [x] Implementado con **MongoDB aggregation pipelines** (`$group`, `$match`, `$dateToString`, `$cond`, `$sum`, `$addFields`).
+- [x] Aclaración KPI: el % SLA solo evalúa tickets `resuelto`/`cerrado`; agregar uno `abierto` cambia totales/backlog pero no el % hasta resolverlo. Se exponen `sla_evaluados` y `sla_pendientes` para que sea evidente.
+- [x] `Cache-Control: no-store` en respuestas API (evita ver resumen cacheado).
+- [x] **PRUEBA 3.4:** Postman validó JSON de agregaciones y coherencia con datos semilla (validado por usuario).
+- [x] Commit tras aprobación.
 
 ### FASE 4 — Maquetado Frontend (Bootstrap) 
 - [ ] Layout base (navbar, sidebar, contenedor, alertas, footer) responsive.
