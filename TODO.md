@@ -169,14 +169,18 @@ Proyecto/
 - [x] **PRUEBA 3.2:** Postman CRUD + búsqueda por código + regeneración QR (validado por usuario). Los endpoints aceptan `id` (ObjectId) o `codigo` (`ACT-...`).
 
 #### 3.3 Tickets + SLA + comentarios (Módulo D)
-- [ ] `GET /api/tickets.php` (listar; filtros por estado/prioridad/técnico/activo).
-- [ ] `GET /api/tickets.php?id=...` (detalle con comentarios anidados).
-- [ ] `POST /api/tickets.php` (crear ticket; calcula `sla_horas` y `fecha_limite_sla` según prioridad).
-- [ ] `PATCH /api/tickets.php?id=...&action=estado` (cambiar estado; setea fechas resolución/cierre).
-- [ ] `PATCH /api/tickets.php?id=...&action=asignar` (asignar técnico).
-- [ ] `POST /api/tickets.php?id=...&action=comentario` (agrega comentario anidado con `$push`).
-- [ ] Cálculo/etiqueta SLA en respuesta: `en_tiempo` / `por_vencer` / `vencido` (semáforo).
-- [ ] **STOP / PRUEBA 3.3:** Postman crear ticket por prioridad, cambiar estados, agregar comentarios, verificar SLA.
+- [x] `GET /api/tickets.php` (listar; filtros por estado/prioridad/técnico/activo/texto y paginación).
+- [x] `GET /api/tickets.php?id=...` (detalle con comentarios anidados).
+- [x] `POST /api/tickets.php` (crear ticket; calcula `sla_horas` y `fecha_limite_sla` según prioridad).
+- [x] `PATCH /api/tickets.php?id=...&action=estado` (cambiar estado; setea fechas resolución/cierre y autoasigna técnico al pasar a `en_proceso`).
+- [x] `PATCH /api/tickets.php?id=...&action=asignar` (asignar técnico; valida rol).
+- [x] `POST /api/tickets.php?id=...&action=comentario` (agrega comentario anidado con `$push`).
+- [x] Cálculo/etiqueta SLA en respuesta: `en_tiempo` / `por_vencer` / `vencido` / `cumplido` / `incumplido`.
+- [x] Comentarios de sistema al cambiar estado/asignar (historial de seguimiento).
+- [x] Corrección: `action=estado` también acepta `estado` por query string (antes solo body, por eso un cambio vía URL no persistía).
+- [x] Corrección: el SLA se congela en `fecha_resolucion`/`fecha_cierre` para tickets `resuelto`/`cerrado` (antes el temporizador seguía corriendo).
+- [x] **PRUEBA 3.3:** Postman crear ticket por prioridad, cambiar estados, agregar comentarios y verificar SLA (validado por usuario).
+- [ ] Ajustar fechas del seed para que los KPIs/SLA de demo sean creíbles (relativas a la fecha actual).
 
 #### 3.4 Dashboard / agregaciones (Módulo E - API)
 - [ ] `GET /api/dashboard.php?reporte=estado` -> dona (conteo por estado).

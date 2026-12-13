@@ -197,6 +197,19 @@ function env_bool(string $key, bool $default = false): bool
 }
 
 /**
+ * Convierte un UTCDateTime de MongoDB a ISO-8601 (string) para respuestas JSON.
+ */
+function bson_date_to_iso(mixed $value): ?string
+{
+    if ($value instanceof \MongoDB\BSON\UTCDateTime) {
+        $dt = $value->toDateTime();
+        $dt->setTimezone(new DateTimeZone('UTC'));
+        return $dt->format('Y-m-d\TH:i:s.v\Z');
+    }
+    return is_string($value) ? $value : null;
+}
+
+/**
  * Limpia texto de entrada: recorta, elimina caracteres de control y limita longitud.
  * No escapa HTML: el escapado se hace al renderizar en el frontend (evita XSS).
  */
