@@ -195,14 +195,18 @@ Proyecto/
 - [x] Commit tras aprobación.
 
 ### FASE 4 — Maquetado Frontend (Bootstrap) 
-- [ ] Layout base (navbar, sidebar, contenedor, alertas, footer) responsive.
-- [ ] Pantalla login.
-- [ ] Pantalla dashboard (tarjetas KPI + 3 contenedores de gráficos + semáforo SLA).
-- [ ] Pantalla gestión de activos (tabla + modal crear/editar + vista/descarga QR).
-- [ ] Pantalla tickets (listado con filtros + formulario creación + badge SLA/estado).
-- [ ] Pantalla detalle ticket (historial comentarios, cambio estado, asignación, botón PDF).
-- [ ] Vista móvil `scan.html` (para Modalidad 2 QR).
-- [ ] **STOP / PRUEBA 4:** usuario revisa maquetado (navegación, responsive, UX básica) antes de conectar lógica real.
+- [x] Layout base (navbar, sidebar, contenedor, alertas, footer) responsive.
+- [x] Pantalla login.
+- [x] Pantalla dashboard (tarjetas KPI + 3 contenedores de gráficos + semáforo SLA).
+- [x] Pantalla gestión de activos (tabla + modal crear/editar + vista/descarga QR).
+- [x] Pantalla tickets (listado con filtros + formulario creación + badge SLA/estado).
+- [x] Pantalla detalle ticket (historial comentarios, cambio estado, asignación, botón PDF).
+- [x] Vista móvil `scan.html` (para Modalidad 2 QR).
+- [x] Assets locales vendorizados: Bootstrap 5.3.3, Bootstrap Icons 1.11.3 y Chart.js 4.4.3.
+- [x] Datos de ejemplo y gráficos de demostración con Chart.js (sin llamadas API todavía).
+- [x] Identidad visual verde y gráficos con heurísticas de visualización: dona de estados, barras horizontales apiladas por técnico, SLA 100% apilado, tooltips con valores absolutos/porcentajes y etiquetas ARIA descriptivas.
+- [x] Accesibilidad verificada con Lighthouse (100 en accesibilidad y SEO en las 6 pantallas).
+- [x] **STOP / PRUEBA 4:** usuario revisó y aprobó el maquetado, la paleta verde y los gráficos antes de conectar lógica real.
 
 ### FASE 5 — Interactividad JS + integración API (Fetch async)
 - [ ] `public/js/api.js`: wrapper `fetch` (JSON, credenciales de sesión, manejo de errores).

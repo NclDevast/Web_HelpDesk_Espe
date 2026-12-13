@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de control con indicadores, semáforo SLA, carga por técnico y cumplimiento de la mesa de ayuda.">
+  <title>HelpDesk ESPE · Dashboard</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="dashboard">
+
+<div class="app-shell d-lg-flex">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Menú principal">
+    <div class="offcanvas-header justify-content-between d-lg-none p-0">
+      <span class="sidebar-brand">
+        <span class="brand-icon"><i class="bi bi-headset"></i></span>
+        <span>
+          <span class="brand-name d-block">HelpDesk ESPE</span>
+          <span class="brand-sub">Mesa de ayuda TI</span>
+        </span>
+      </span>
+      <button type="button" class="btn-close btn-close-white me-3" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <a class="sidebar-brand d-none d-lg-flex" href="dashboard.html">
+        <span class="brand-icon"><i class="bi bi-headset"></i></span>
+        <span>
+          <span class="brand-name d-block">HelpDesk ESPE</span>
+          <span class="brand-sub">Mesa de ayuda TI</span>
+        </span>
+      </a>
+
+      <div class="sidebar-label">Principal</div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="dashboard.html" data-page="dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a class="nav-link" href="tickets.html" data-page="tickets"><i class="bi bi-ticket-perforated"></i> Tickets</a>
+        <a class="nav-link" href="activos.html" data-page="activos"><i class="bi bi-pc-display"></i> Activos</a>
+      </nav>
+
+      <div class="sidebar-label">Herramientas</div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="scan.html" data-page="scan"><i class="bi bi-qr-code-scan"></i> Escanear QR</a>
+        <a class="nav-link" href="#" onclick="event.preventDefault(); hdToast('El módulo de reportes PDF se habilitará en la Fase 6.', 'primary');"><i class="bi bi-file-earmark-pdf"></i> Actas de cierre</a>
+      </nav>
+
+      <div class="mt-auto">
+        <div class="sidebar-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-uppercase" style="font-size:.63rem;letter-spacing:1px;">Cumplimiento SLA</span>
+            <strong>50%</strong>
+          </div>
+          <div class="progress mb-2" style="height:6px;background:rgba(255,255,255,.12);">
+            <div class="progress-bar" style="width:50%;background:#bcfb89;"></div>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>3 cumplidos</span>
+            <span>3 incumplidos</span>
+          </div>
+        </div>
+        <div class="px-4 pb-4" style="font-size:.66rem;color:#7a9c94;">
+          <i class="bi bi-hdd-network me-1"></i> Datos de ejemplo · Fase 4
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= CONTENIDO ================= -->
+  <div class="main-area">
+
+    <header class="topbar d-flex align-items-center gap-3">
+      <button class="btn btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <div class="me-auto">
+        <h1 class="page-title">Panel de control</h1>
+        <div class="page-subtitle">Resumen operativo de la mesa de ayuda</div>
+      </div>
+
+      <form class="search-box d-none d-md-block" data-mock-filter>
+        <i class="bi bi-search"></i>
+        <input type="search" class="form-control form-control-sm" placeholder="Buscar ticket o activo…" aria-label="Buscar">
+      </form>
+
+      <button class="btn btn-light border position-relative" type="button"
+              onclick="hdToast('No hay notificaciones nuevas (demostración).', 'primary');" aria-label="Notificaciones: 3 sin leer">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.55rem;" aria-hidden="true">3</span>
+      </button>
+
+      <div class="dropdown">
+        <button class="btn btn-light border d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="avatar">AT</span>
+          <span class="d-none d-sm-block text-start lh-1">
+            <span class="d-block fw-semibold" style="font-size:.78rem;">Admin Técnico</span>
+            <span class="text-muted" style="font-size:.66rem;">admin_tecnico</span>
+          </span>
+          <i class="bi bi-chevron-down text-muted" style="font-size:.7rem;"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
+          <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Configuración</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="index.html"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="fw-bold mb-1" style="font-size:1.18rem;">Hola, Admin Técnico 👋</h2>
+          <p class="text-muted mb-0" style="font-size:.8rem;">Estado de la mesa de ayuda al día de hoy.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-light border" data-mock-action="Dashboard actualizado (demostración visual).">
+            <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
+          </button>
+          <a class="btn btn-primary" href="tickets.html">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo ticket
+          </a>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-card" style="--kpi-color:#05c274;--kpi-soft:#e6faee;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="kpi-label">Tickets totales</div>
+                <div class="kpi-value">15</div>
+                <p class="kpi-hint">Histórico acumulado</p>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-ticket-perforated"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-card" style="--kpi-color:#e0a11b;--kpi-soft:#fff3df;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="kpi-label">Backlog</div>
+                <div class="kpi-value">9</div>
+                <p class="kpi-hint">5 abiertos · 4 en proceso</p>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-inbox"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-card" style="--kpi-color:#d64545;--kpi-soft:#fbe9e9;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="kpi-label">SLA vencidos</div>
+                <div class="kpi-value">4</div>
+                <p class="kpi-hint">2 por vencer en &lt; 2 h</p>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-card" style="--kpi-color:#05c274;--kpi-soft:#e3fbee;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="kpi-label">Cumplimiento SLA</div>
+                <div class="kpi-value">50%</div>
+                <p class="kpi-hint">3 de 6 tickets evaluados</p>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-check2-circle"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-start">
+              <div>
+                <div>Tickets por estado</div>
+                <div class="card-subtitle">Distribución actual del backlog</div>
+              </div>
+              <span class="chip"><i class="bi bi-bar-chart"></i> Dona</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box h-260">
+                <canvas id="chartEstado" aria-label="Gráfico de tickets por estado"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-start">
+              <div>
+                <div>Carga por técnico</div>
+                <div class="card-subtitle">Resueltos y pendientes por técnico</div>
+              </div>
+              <span class="chip"><i class="bi bi-bar-chart-line"></i> Barras</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-box h-260">
+                <canvas id="chartTecnicos" aria-label="Gráfico de carga por técnico"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div>Cumplimiento SLA</div>
+                  <div class="card-subtitle">Resueltos vs. incumplidos · 100% apilado</div>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Periodo SLA">
+                  <button type="button" class="btn btn-outline-secondary active" data-sla-period="semana">Semana</button>
+                  <button type="button" class="btn btn-outline-secondary" data-sla-period="mes">Mes</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box h-260">
+                <canvas id="chartSla" aria-label="Gráfico de cumplimiento SLA"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semáforo + recientes -->
+      <div class="row g-3">
+        <div class="col-xl-5">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div>
+                <div><i class="bi bi-stoplights me-1 text-danger"></i> Atención prioritaria</div>
+                <div class="card-subtitle">Semáforo SLA de tickets activos</div>
+              </div>
+              <a href="tickets.html" class="btn btn-sm btn-soft">Ver todos</a>
+            </div>
+            <div class="list-group list-group-flush">
+
+              <a href="ticket-detalle.html" class="list-group-item list-group-item-action d-flex align-items-start gap-3 py-3 border-0 border-bottom">
+                <span class="dot mt-2" style="background:#d64545;"></span>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold text-truncate">Switch sin conectividad</span>
+                    <span class="badge-soft sla-vencido text-nowrap">Vencido</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span class="asset-code">ACT-RED-007</span>
+                    <span class="badge-soft prioridad-critica">Crítica</span>
+                    <span class="text-muted" style="font-size:.7rem;">Límite: hoy 10:00</span>
+                  </div>
+                </div>
+              </a>
+
+              <a href="ticket-detalle.html" class="list-group-item list-group-item-action d-flex align-items-start gap-3 py-3 border-0 border-bottom">
+                <span class="dot mt-2" style="background:#d64545;"></span>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold text-truncate">Laptop con posible malware</span>
+                    <span class="badge-soft sla-vencido text-nowrap">Vencido</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span class="asset-code">ACT-OFI-005</span>
+                    <span class="badge-soft prioridad-critica">Crítica</span>
+                    <span class="text-muted" style="font-size:.7rem;">Hace 1 h del límite</span>
+                  </div>
+                </div>
+              </a>
+
+              <a href="ticket-detalle.html" class="list-group-item list-group-item-action d-flex align-items-start gap-3 py-3 border-0 border-bottom">
+                <span class="dot mt-2" style="background:#e0a11b;"></span>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold text-truncate">Proyector con imagen desalineada</span>
+                    <span class="badge-soft sla-por_vencer text-nowrap">Por vencer</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span class="asset-code">ACT-AULA-009</span>
+                    <span class="badge-soft prioridad-media">Media</span>
+                    <span class="text-muted" style="font-size:.7rem;">Quedan 1 h 20 m</span>
+                  </div>
+                </div>
+              </a>
+
+              <a href="ticket-detalle.html" class="list-group-item list-group-item-action d-flex align-items-start gap-3 py-3 border-0">
+                <span class="dot mt-2" style="background:#05c274;"></span>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold text-truncate">Laptop lenta</span>
+                    <span class="badge-soft sla-en_tiempo text-nowrap">En tiempo</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span class="asset-code">ACT-LAB01-002</span>
+                    <span class="badge-soft prioridad-media">Media</span>
+                    <span class="text-muted" style="font-size:.7rem;">Quedan 6 h</span>
+                  </div>
+                </div>
+              </a>
+
+            </div>
+            <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center" style="font-size:.72rem;color:#5f7c76;">
+              <div class="sla-legend">
+                <span><span class="dot" style="background:#05c274;"></span>En tiempo</span>
+                <span><span class="dot" style="background:#e0a11b;"></span>Por vencer</span>
+                <span><span class="dot" style="background:#d64545;"></span>Vencido</span>
+              </div>
+              <span>Actualizado hace 1 min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-7">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div>
+                <div><i class="bi bi-clock-history me-1"></i> Tickets recientes</div>
+                <div class="card-subtitle">Últimos reportes registrados</div>
+              </div>
+              <a href="tickets.html" class="btn btn-sm btn-soft">Abrir bandeja</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>SLA</th>
+                    <th>Técnico</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">No enciende</div>
+                      <span class="asset-code">ACT-LAB01-001</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-alta">Alta</span></td>
+                    <td><span class="badge-soft estado-abierto">Abierto</span></td>
+                    <td><span class="badge-soft sla-vencido">Vencido</span></td>
+                    <td class="text-muted">Sin asignar</td>
+                  </tr>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">Proyector sin imagen</div>
+                      <span class="asset-code">ACT-LAB02-003</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-critica">Crítica</span></td>
+                    <td><span class="badge-soft estado-en_proceso">En proceso</span></td>
+                    <td><span class="badge-soft sla-vencido">Vencido</span></td>
+                    <td class="text-muted">Admin Técnico</td>
+                  </tr>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">Laptop lenta</div>
+                      <span class="asset-code">ACT-LAB01-002</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-media">Media</span></td>
+                    <td><span class="badge-soft estado-en_proceso">En proceso</span></td>
+                    <td><span class="badge-soft sla-por_vencer">Por vencer</span></td>
+                    <td class="text-muted">Admin Técnico</td>
+                  </tr>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">Impresora imprime borroso</div>
+                      <span class="asset-code">ACT-OFI-006</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-media">Media</span></td>
+                    <td><span class="badge-soft estado-abierto">Abierto</span></td>
+                    <td><span class="badge-soft sla-por_vencer">Por vencer</span></td>
+                    <td class="text-muted">Sin asignar</td>
+                  </tr>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">Impresora atascada</div>
+                      <span class="asset-code">ACT-LAB02-004</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-media">Media</span></td>
+                    <td><span class="badge-soft estado-resuelto">Resuelto</span></td>
+                    <td><span class="badge-soft sla-cumplido">Cumplido</span></td>
+                    <td class="text-muted">Admin Técnico</td>
+                  </tr>
+                  <tr class="row-link" onclick="location.href='ticket-detalle.html'">
+                    <td>
+                      <div class="fw-semibold">Solicitud de instalación de software</div>
+                      <span class="asset-code">ACT-OFI-005</span>
+                    </td>
+                    <td><span class="badge-soft prioridad-baja">Baja</span></td>
+                    <td><span class="badge-soft estado-cerrado">Cerrado</span></td>
+                    <td><span class="badge-soft sla-cumplido">Cumplido</span></td>
+                    <td class="text-muted">Admin Técnico</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center" style="font-size:.72rem;color:#5f7c76;">
+              <span>Mostrando 6 de 15 tickets</span>
+              <a href="tickets.html" class="text-decoration-none" style="color:#047857;">Ver bandeja completa <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="page-footer d-flex flex-wrap justify-content-between gap-2">
+      <span>© 2026 HelpDesk ESPE · Proyecto de Aplicaciones Web</span>
+      <span><i class="bi bi-database me-1"></i> MongoDB · datos de ejemplo</span>
+    </footer>
+  </div>
+</div>
+
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="vendor/chartjs/chart.umd.min.js"></script>
+<script src="js/mock.js"></script>
+</body>
+</html>

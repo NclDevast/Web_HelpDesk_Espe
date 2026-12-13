@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acceso seguro a la mesa de ayuda TI de la Universidad de las Fuerzas Armadas ESPE.">
+  <title>HelpDesk ESPE · Iniciar sesión</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page">
+
+  <main class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-9 col-lg-10">
+        <div class="card login-card">
+          <div class="row g-0">
+
+            <!-- Lado informativo -->
+            <div class="col-md-6 login-side d-none d-md-flex flex-column justify-content-between">
+              <div>
+                <div class="login-brand">
+                  <div class="brand-icon"><i class="bi bi-headset"></i></div>
+                  <div>
+                    <div class="brand-name fw-bold">HelpDesk ESPE</div>
+                    <div class="brand-sub text-uppercase" style="color:#bfe9dc;font-size:.66rem;letter-spacing:1.4px;">Mesa de ayuda TI</div>
+                  </div>
+                </div>
+
+                <h1>Gestión de incidencias<br>con SLA y trazabilidad</h1>
+                <p class="mt-2 mb-4">Reporta fallas de equipos, sigue la atención técnica y consulta el cumplimiento de los acuerdos de servicio en tiempo real.</p>
+
+                <div class="login-feature">
+                  <i class="bi bi-qr-code-scan"></i>
+                  <span>Identifica equipos por código QR y abre un ticket en segundos.</span>
+                </div>
+                <div class="login-feature">
+                  <i class="bi bi-speedometer2"></i>
+                  <span>Tablero con indicadores, semáforo SLA y carga por técnico.</span>
+                </div>
+                <div class="login-feature">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                  <span>Acta de cierre en PDF con historial completo de la atención.</span>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-3" style="font-size:.7rem;color:#9fc4b8;">
+                <i class="bi bi-shield-check me-1"></i>
+                Acceso restringido · Universidad de las Fuerzas Armadas ESPE
+              </div>
+            </div>
+
+            <!-- Formulario -->
+            <div class="col-md-6">
+              <div class="login-form h-100 d-flex flex-column justify-content-center">
+                <div class="d-md-none mb-3 d-flex align-items-center gap-2">
+                  <div class="brand-icon" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#05c274,#094542);color:#fff;font-size:1.2rem;">
+                    <i class="bi bi-headset"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold" style="color:#123b36;">HelpDesk ESPE</div>
+                    <div class="text-muted" style="font-size:.7rem;">Mesa de ayuda TI</div>
+                  </div>
+                </div>
+
+                <h2 class="fw-bold mb-1" style="font-size:1.4rem;color:#123b36;">Bienvenido de nuevo</h2>
+                <p class="text-muted mb-4" style="font-size:.84rem;">Ingresa con tu cuenta institucional para continuar.</p>
+
+                <form id="mockLoginForm" novalidate>
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-white text-muted border-end-0" style="border-color:#d8ede2;border-radius:9px 0 0 9px;">
+                        <i class="bi bi-envelope"></i>
+                      </span>
+                      <input type="email" class="form-control border-start-0" id="email" name="email"
+                             placeholder="usuario@espe.edu.ec" value="admin@espe.edu.ec" autocomplete="username" required>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label for="password" class="form-label">Contraseña</label>
+                      <a href="#" class="text-decoration-none d-inline-block" style="font-size:.74rem;color:#047857;padding:.25rem 0;"
+                         onclick="event.preventDefault(); hdToast('La recuperación de contraseña no forma parte de la maqueta.', 'primary');">
+                        ¿Olvidaste tu contraseña?
+                      </a>
+                    </div>
+                    <div class="input-group">
+                      <span class="input-group-text bg-white text-muted border-end-0" style="border-color:#d8ede2;border-radius:9px 0 0 9px;">
+                        <i class="bi bi-lock"></i>
+                      </span>
+                      <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password"
+                             placeholder="••••••••" value="Admin123!" autocomplete="current-password" required>
+                      <button class="btn btn-outline-secondary border-start-0 bg-white text-muted" type="button"
+                              data-toggle-password="#password" tabindex="-1" aria-label="Mostrar contraseña"
+                              style="border-color:#d8ede2;border-radius:0 9px 9px 0;">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="recordar" checked>
+                      <label class="form-check-label" for="recordar" style="font-size:.78rem;color:#46605a;">Mantener sesión</label>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+                  </button>
+                </form>
+
+                <div class="demo-cred mt-4">
+                  <div class="fw-semibold mb-1" style="color:#35564f;"><i class="bi bi-info-circle me-1"></i>Cuentas de demostración</div>
+                  <div>Admin / técnico: <code>admin@espe.edu.ec</code> · <code>Admin123!</code></div>
+                  <div>Usuario final: <code>usuario@espe.edu.ec</code> · <code>Usuario123!</code></div>
+                </div>
+
+                <div class="text-center text-muted mt-4" style="font-size:.7rem;">
+                  HelpDesk ESPE v1.0 · PHP 8 + MongoDB
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="text-center mt-3" style="font-size:.72rem;color:#9fc4b8;">
+          <i class="bi bi-shield-lock me-1"></i> Conexión local protegida por sesión PHP
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/mock.js"></script>
+</body>
+</html>
