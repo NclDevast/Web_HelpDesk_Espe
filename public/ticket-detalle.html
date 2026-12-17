@@ -48,15 +48,15 @@
         <div class="sidebar-card">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="text-uppercase" style="font-size:.63rem;letter-spacing:1px;">Cumplimiento SLA</span>
-            <strong>50%</strong>
+            <strong>—</strong>
           </div>
           <div class="progress mb-2" style="height:6px;background:rgba(255,255,255,.12);">
-            <div class="progress-bar" style="width:50%;background:#bcfb89;"></div>
+            <div class="progress-bar" style="width:0%;background:#bcfb89;"></div>
           </div>
-          <div class="d-flex justify-content-between"><span>3 cumplidos</span><span>3 incumplidos</span></div>
+          <div class="d-flex justify-content-between"><span>— cumplidos</span><span>— incumplidos</span></div>
         </div>
         <div class="px-4 pb-4" style="font-size:.66rem;color:#7a9c94;">
-          <i class="bi bi-hdd-network me-1"></i> Datos de ejemplo · Fase 4
+          <i class="bi bi-hdd-network me-1"></i> Datos en vivo · MongoDB
         </div>
       </div>
     </div>
@@ -71,19 +71,19 @@
       <div class="me-auto">
         <div class="d-flex align-items-center gap-2" style="font-size:.72rem;color:#5f7c76;">
           <a href="tickets.html" class="text-decoration-none" style="color:#5f7c76;"><i class="bi bi-arrow-left me-1"></i>Tickets</a>
-          <span>/</span><span>Detalle</span>
+          <span>/</span><span id="ticketCrumb">Ticket —</span>
         </div>
-        <h1 class="page-title">Ticket #TSK-2026-015</h1>
+        <h1 class="page-title">Detalle de ticket</h1>
       </div>
-      <button class="btn btn-light border d-none d-sm-inline-flex" data-mock-action="Enlace copiado al portapapeles (demostración).">
+      <button class="btn btn-light border d-none d-sm-inline-flex" id="shareTicket" type="button">
         <i class="bi bi-link-45deg me-1"></i> Compartir
       </button>
       <div class="dropdown">
         <button class="btn btn-light border d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <span class="avatar">AT</span>
+          <span class="avatar" data-user-initials>AT</span>
           <span class="d-none d-sm-block text-start lh-1">
-            <span class="d-block fw-semibold" style="font-size:.78rem;">Admin Técnico</span>
-            <span class="text-muted" style="font-size:.66rem;">admin_tecnico</span>
+            <span class="d-block fw-semibold" data-user-name style="font-size:.78rem;">Admin Técnico</span>
+            <span class="text-muted" data-user-role style="font-size:.66rem;">admin_tecnico</span>
           </span>
           <i class="bi bi-chevron-down text-muted" style="font-size:.7rem;"></i>
         </button>
@@ -91,219 +91,194 @@
           <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
           <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Configuración</a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="index.html"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+          <li><a class="dropdown-item text-danger" href="index.html" data-logout><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
         </ul>
       </div>
     </header>
 
     <main class="page-content">
 
-      <div class="row g-3">
+      <div id="detailError" class="alert alert-danger d-none" role="alert"></div>
 
-        <!-- Columna principal -->
-        <div class="col-xl-8">
+      <div id="detailMain">
+        <div class="row g-3">
 
-          <!-- Cabecera del ticket -->
-          <div class="card mb-3">
-            <div class="card-body">
-              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                <div>
-                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-soft estado-abierto">Abierto</span>
-                    <span class="badge-soft prioridad-critica">Prioridad crítica</span>
-                    <span class="badge-soft sla-vencido">SLA vencido</span>
+          <!-- Columna principal -->
+          <div class="col-xl-8">
+
+            <!-- Cabecera del ticket -->
+            <div class="card mb-3">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2" id="ticketBadges"></div>
+                    <h2 class="fw-bold mb-1" id="ticketTitle" style="font-size:1.25rem;">Cargando ticket…</h2>
+                    <div class="text-muted" id="ticketMeta" style="font-size:.8rem;">—</div>
                   </div>
-                  <h2 class="fw-bold mb-1" style="font-size:1.25rem;">Switch sin conectividad</h2>
-                  <div class="text-muted" style="font-size:.8rem;">
-                    Reportado por <strong>Usuario Final</strong> · hace 1 hora · Laboratorio 1
+                  <button class="btn btn-primary" id="ticketPrimaryAction" type="button" hidden></button>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="row g-3">
+                  <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-label">Activo</div>
+                    <a href="activos.html" class="text-decoration-none"><span class="asset-code" id="ticketAssetCode">—</span></a>
+                    <div class="text-muted mt-1" id="ticketAssetMeta" style="font-size:.72rem;">—</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-label">Ubicación</div>
+                    <div class="fw-semibold" id="ticketLocation" style="font-size:.85rem;">—</div>
+                    <div class="text-muted" id="ticketLocationSub" style="font-size:.72rem;">—</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-label">Técnico asignado</div>
+                    <div class="fw-semibold" id="ticketTecnico" style="font-size:.85rem;">—</div>
+                    <div class="text-muted" id="ticketTecnicoSub" style="font-size:.72rem;">—</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-3">
+                    <div class="kpi-label">Prioridad / SLA</div>
+                    <div class="fw-semibold" id="ticketPrioridadSla" style="font-size:.85rem;">—</div>
+                    <div class="text-muted" id="ticketSlaLimit" style="font-size:.72rem;">—</div>
                   </div>
                 </div>
-                <button class="btn btn-primary" data-mock-action="Maqueta: el cambio de estado se conectará a PATCH /api/tickets.php.">
-                  <i class="bi bi-play-circle me-1"></i> Tomar ticket
+              </div>
+            </div>
+
+            <!-- Semáforo SLA -->
+            <div class="sla-banner mb-3" id="ticketSlaBanner">
+              <span class="sla-light"></span>
+              <div class="flex-grow-1">
+                <div class="d-flex flex-wrap justify-content-between gap-1 mb-1">
+                  <span class="fw-semibold" id="slaBannerTitle">Calculando SLA…</span>
+                  <span id="slaBannerStatus" style="font-size:.78rem;">—</span>
+                </div>
+                <div class="progress">
+                  <div class="progress-bar progress-bar-sla" id="slaBannerBar" style="width:0%;"></div>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between gap-1 mt-1" style="font-size:.7rem;color:#5f7c76;">
+                  <span id="slaCreated">—</span>
+                  <span id="slaLimit">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Descripción -->
+            <div class="card mb-3">
+              <div class="card-header"><i class="bi bi-card-text me-1"></i> Descripción del reporte</div>
+              <div class="card-body" style="font-size:.88rem;">
+                <p class="mb-0" id="ticketDescripcion">Cargando descripción…</p>
+              </div>
+            </div>
+
+            <!-- Historial -->
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <div><i class="bi bi-chat-left-text me-1"></i> Historial y comentarios</div>
+                  <div class="card-subtitle">Comentarios anidados al ticket</div>
+                </div>
+                <span class="chip"><i class="bi bi-chat-dots"></i> <span id="ticketCommentsCount">0 comentarios</span></span>
+              </div>
+              <div class="card-body">
+                <div class="timeline" id="ticketTimeline">
+                  <div class="empty-state py-4">
+                    <i class="bi bi-hourglass-split"></i>
+                    <div>Cargando historial…</div>
+                  </div>
+                </div>
+
+                <form class="mt-2" id="commentForm">
+                  <label class="form-label" for="nuevoComentario">Agregar comentario</label>
+                  <textarea id="nuevoComentario" class="form-control" rows="3" maxlength="1000"
+                            placeholder="Escribe una actualización de la atención…" required></textarea>
+                  <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="text-muted" style="font-size:.7rem;">El comentario queda registrado con tu nombre y fecha.</span>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i> Publicar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Columna lateral -->
+          <div class="col-xl-4">
+
+            <!-- Acciones -->
+            <div class="card mb-3" data-admin-only>
+              <div class="card-header"><i class="bi bi-sliders me-1"></i> Gestión del ticket</div>
+              <div class="card-body">
+                <form id="stateForm">
+                  <label class="form-label" for="cambioEstado">Cambiar estado</label>
+                  <div class="d-flex gap-2 mb-3">
+                    <select id="cambioEstado" class="form-select form-select-sm">
+                      <option value="abierto">Abierto</option>
+                      <option value="en_proceso">En proceso</option>
+                      <option value="resuelto">Resuelto</option>
+                      <option value="cerrado">Cerrado</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">Aplicar</button>
+                  </div>
+                </form>
+
+                <form id="assignForm">
+                  <label class="form-label" for="asignarTecnico">Asignar técnico</label>
+                  <div class="d-flex gap-2 mb-3">
+                    <select id="asignarTecnico" class="form-select form-select-sm">
+                      <option value="">Sin asignar</option>
+                    </select>
+                    <button type="submit" class="btn btn-light border btn-sm text-nowrap">Asignar</button>
+                  </div>
+                </form>
+
+                <hr>
+
+                <button class="btn btn-danger w-100 mb-0" type="button" data-phase-six>
+                  <i class="bi bi-file-earmark-pdf me-1"></i> Generar acta de cierre (PDF)
                 </button>
               </div>
-
-              <hr class="my-3">
-
-              <div class="row g-3">
-                <div class="col-sm-6 col-lg-3">
-                  <div class="kpi-label">Activo</div>
-                  <a href="activos.html" class="text-decoration-none"><span class="asset-code">ACT-RED-007</span></a>
-                  <div class="text-muted mt-1" style="font-size:.72rem;">Switch TP-Link TL-SG1024</div>
-                </div>
-                <div class="col-sm-6 col-lg-3">
-                  <div class="kpi-label">Ubicación</div>
-                  <div class="fw-semibold" style="font-size:.85rem;">Laboratorio 1 · Rack</div>
-                  <div class="text-muted" style="font-size:.72rem;">Bloque B, piso 2</div>
-                </div>
-                <div class="col-sm-6 col-lg-3">
-                  <div class="kpi-label">Técnico asignado</div>
-                  <div class="fw-semibold" style="font-size:.85rem;">Sin asignar</div>
-                  <div class="text-muted" style="font-size:.72rem;">Pendiente de toma</div>
-                </div>
-                <div class="col-sm-6 col-lg-3">
-                  <div class="kpi-label">Prioridad / SLA</div>
-                  <div class="fw-semibold" style="font-size:.85rem;">Crítica · 2 h</div>
-                  <div class="text-muted" style="font-size:.72rem;">Límite: hoy 10:00</div>
-                </div>
-              </div>
             </div>
-          </div>
 
-          <!-- Semáforo SLA -->
-          <div class="sla-banner sla-danger mb-3">
-            <span class="sla-light"></span>
-            <div class="flex-grow-1">
-              <div class="d-flex flex-wrap justify-content-between gap-1 mb-1">
-                <span class="fw-semibold">Tiempo de atención agotado</span>
-                <span class="text-danger fw-semibold" style="font-size:.78rem;">Vencido hace 1 h 05 m</span>
-              </div>
-              <div class="progress">
-                <div class="progress-bar progress-bar-sla danger" style="width:100%;"></div>
-              </div>
-              <div class="d-flex flex-wrap justify-content-between gap-1 mt-1" style="font-size:.7rem;color:#5f7c76;">
-                <span>Creado: 13/12/2026 08:00</span>
-                <span>Límite SLA: 13/12/2026 10:00</span>
-              </div>
+            <div class="alert alert-light border d-flex align-items-start gap-2" data-final-only style="font-size:.78rem;">
+              <i class="bi bi-info-circle text-primary"></i>
+              <span>Puedes seguir el avance del ticket y agregar comentarios. La gestión de estados la realiza el equipo técnico.</span>
             </div>
-          </div>
 
-          <!-- Descripción -->
-          <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-card-text me-1"></i> Descripción del reporte</div>
-            <div class="card-body" style="font-size:.88rem;">
-              <p class="mb-2">No hay red en los puestos del laboratorio 1. El switch no responde a ping desde la administración y los equipos no obtienen dirección IP.</p>
-              <p class="mb-0 text-muted">Se reinició el rack y se verificó el cableado; el problema persiste y afecta a toda la sala.</p>
-            </div>
-          </div>
-
-          <!-- Historial -->
-          <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-              <div>
-                <div><i class="bi bi-chat-left-text me-1"></i> Historial y comentarios</div>
-                <div class="card-subtitle">Comentarios anidados al ticket</div>
+            <!-- Activo -->
+            <div class="card mb-3">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div><i class="bi bi-pc-display me-1"></i> Activo asociado</div>
+                <span id="assetEstadoBadge"></span>
               </div>
-              <span class="chip"><i class="bi bi-chat-dots"></i> 3 comentarios</span>
-            </div>
-            <div class="card-body">
-              <div class="timeline">
-
-                <div class="timeline-item">
-                  <div class="d-flex justify-content-between gap-2">
-                    <span class="fw-semibold" style="font-size:.83rem;">Usuario Final <span class="badge-soft estado-cerrado ms-1" style="font-size:.6rem;">usuario_final</span></span>
-                    <span class="tl-meta">Hace 1 h</span>
+              <div class="card-body">
+                <div class="d-flex gap-3">
+                  <img id="assetQrImage" src="" alt="Código QR del activo" class="qr-preview d-none" style="max-width:110px;">
+                  <div style="font-size:.8rem;">
+                    <div class="fw-bold mb-1" id="assetCode">—</div>
+                    <div class="text-muted mb-1" id="assetType">—</div>
+                    <div class="mb-1"><i class="bi bi-geo-alt me-1 text-muted"></i><span id="assetLocation">—</span></div>
+                    <div class="text-muted"><i class="bi bi-upc me-1"></i>Serie <span id="assetSerie">—</span></div>
                   </div>
-                  <div class="tl-body">Afecta a toda la sala. Los estudiantes no pueden conectarse ni acceder al servidor de prácticas.</div>
                 </div>
-
-                <div class="timeline-item is-system">
-                  <div class="d-flex justify-content-between gap-2">
-                    <span class="fw-semibold" style="font-size:.83rem;">Sistema</span>
-                    <span class="tl-meta">Hace 55 min</span>
-                  </div>
-                  <div class="tl-body text-muted">Ticket asignado a Admin Técnico por la mesa de ayuda.</div>
-                </div>
-
-                <div class="timeline-item">
-                  <div class="d-flex justify-content-between gap-2">
-                    <span class="fw-semibold" style="font-size:.83rem;">Admin Técnico <span class="badge-soft estado-abierto ms-1" style="font-size:.6rem;">admin_tecnico</span></span>
-                    <span class="tl-meta">Hace 30 min</span>
-                  </div>
-                  <div class="tl-body">Se revisa configuración del switch y el estado de los puertos. Se solicita reemplazo temporal para restablecer el servicio.</div>
-                </div>
-
+                <a href="tickets.html" class="btn btn-sm btn-light border w-100 mt-3" id="assetHistoryLink"><i class="bi bi-clock-history me-1"></i> Ver historial del activo</a>
               </div>
-
-              <form class="mt-2" data-mock="Maqueta: el comentario se enviará con POST /api/tickets.php?action=comentario.">
-                <label class="form-label" for="nuevoComentario">Agregar comentario</label>
-                <textarea id="nuevoComentario" class="form-control" rows="3" maxlength="1000"
-                          placeholder="Escribe una actualización de la atención…" required></textarea>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                  <span class="text-muted" style="font-size:.7rem;">El comentario queda registrado con tu nombre y fecha.</span>
-                  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i> Publicar</button>
-                </div>
-              </form>
             </div>
-          </div>
 
-        </div>
-
-        <!-- Columna lateral -->
-        <div class="col-xl-4">
-
-          <!-- Acciones -->
-          <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-sliders me-1"></i> Gestión del ticket</div>
-            <div class="card-body">
-              <form data-mock="Maqueta: el estado se actualizará con PATCH /api/tickets.php?action=estado.">
-                <label class="form-label" for="cambioEstado">Cambiar estado</label>
-                <div class="d-flex gap-2 mb-3">
-                  <select id="cambioEstado" class="form-select form-select-sm">
-                    <option value="abierto" selected>Abierto</option>
-                    <option value="en_proceso">En proceso</option>
-                    <option value="resuelto">Resuelto</option>
-                    <option value="cerrado">Cerrado</option>
-                  </select>
-                  <button type="submit" class="btn btn-primary btn-sm text-nowrap">Aplicar</button>
-                </div>
-              </form>
-
-              <form data-mock="Maqueta: la asignación se hará con PATCH /api/tickets.php?action=asignar.">
-                <label class="form-label" for="asignarTecnico">Asignar técnico</label>
-                <div class="d-flex gap-2 mb-3">
-                  <select id="asignarTecnico" class="form-select form-select-sm">
-                    <option value="">Sin asignar</option>
-                    <option>Admin Técnico</option>
-                  </select>
-                  <button type="submit" class="btn btn-light border btn-sm text-nowrap">Asignar</button>
-                </div>
-              </form>
-
-              <hr>
-
-              <button class="btn btn-danger w-100 mb-2" data-mock-action="Maqueta: el acta de cierre en PDF se generará con dompdf en la Fase 6.">
-                <i class="bi bi-file-earmark-pdf me-1"></i> Generar acta de cierre (PDF)
-              </button>
-              <button class="btn btn-light border w-100" data-mock-action="Maqueta: acción disponible para administradores.">
-                <i class="bi bi-x-circle me-1"></i> Cancelar ticket
-              </button>
-            </div>
-          </div>
-
-          <!-- Activo -->
-          <div class="card mb-3">
-            <div class="card-header d-flex justify-content-between align-items-center">
-              <div><i class="bi bi-pc-display me-1"></i> Activo asociado</div>
-              <span class="badge-soft estado-resuelto">Operativo</span>
-            </div>
-            <div class="card-body">
-              <div class="d-flex gap-3">
-                <img src="uploads/qr/ACT-RED-007.png" alt="QR del activo ACT-RED-007" class="qr-preview" style="max-width:110px;">
-                <div style="font-size:.8rem;">
-                  <div class="fw-bold mb-1">ACT-RED-007</div>
-                  <div class="text-muted mb-1">Switch · TP-Link TL-SG1024</div>
-                  <div class="mb-1"><i class="bi bi-geo-alt me-1 text-muted"></i>Laboratorio 1 · Rack</div>
-                  <div class="text-muted"><i class="bi bi-upc me-1"></i>Serie TP-1024-9911</div>
-                </div>
+            <!-- Metadatos -->
+            <div class="card">
+              <div class="card-header"><i class="bi bi-info-circle me-1"></i> Información del ticket</div>
+              <div class="list-group list-group-flush" style="font-size:.8rem;">
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">ID</span><span class="asset-code" id="metaId">—</span></div>
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Creado</span><span id="metaCreated">—</span></div>
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Actualizado</span><span id="metaUpdated">—</span></div>
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Límite SLA</span><span class="text-danger fw-semibold" id="metaSla">—</span></div>
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Resolución</span><span id="metaResolved">—</span></div>
+                <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Cierre</span><span id="metaClosed">—</span></div>
               </div>
-              <a href="tickets.html" class="btn btn-sm btn-light border w-100 mt-3"><i class="bi bi-clock-history me-1"></i> Ver historial del activo (2)</a>
             </div>
-          </div>
 
-          <!-- Metadatos -->
-          <div class="card">
-            <div class="card-header"><i class="bi bi-info-circle me-1"></i> Información del ticket</div>
-            <div class="list-group list-group-flush" style="font-size:.8rem;">
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">ID</span><span class="asset-code">TSK-2026-015</span></div>
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Creado</span><span>13/12/2026 08:00</span></div>
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Actualizado</span><span>13/12/2026 08:30</span></div>
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Límite SLA</span><span class="text-danger fw-semibold">13/12/2026 10:00</span></div>
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Resolución</span><span>—</span></div>
-              <div class="list-group-item d-flex justify-content-between py-2"><span class="text-muted">Cierre</span><span>—</span></div>
-            </div>
           </div>
-
         </div>
       </div>
 
@@ -311,12 +286,14 @@
 
     <footer class="page-footer d-flex flex-wrap justify-content-between gap-2">
       <span>© 2026 HelpDesk ESPE · Proyecto de Aplicaciones Web</span>
-      <span><i class="bi bi-database me-1"></i> MongoDB · datos de ejemplo</span>
+      <span><i class="bi bi-database me-1"></i> MongoDB · datos en vivo</span>
     </footer>
   </div>
 </div>
 
 <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="js/mock.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ticket-detalle.js"></script>
 </body>
 </html>

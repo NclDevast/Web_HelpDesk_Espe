@@ -209,12 +209,15 @@ Proyecto/
 - [x] **STOP / PRUEBA 4:** usuario revisó y aprobó el maquetado, la paleta verde y los gráficos antes de conectar lógica real.
 
 ### FASE 5 — Interactividad JS + integración API (Fetch async)
-- [ ] `public/js/api.js`: wrapper `fetch` (JSON, credenciales de sesión, manejo de errores).
-- [ ] Auth front: login, guardar estado de sesión, protección de páginas, logout.
-- [ ] Activos front: CRUD vía API, búsqueda por código, mostrar QR.
-- [ ] Tickets front: listar/filtrar, crear, asignar, cambiar estado, agregar comentarios (async).
-- [ ] Dashboard front: consumir endpoints de agregación y renderizar 3 gráficos (Chart.js).
-- [ ] Semáforo SLA en listado/detalle (verde/amarillo/rojo).
+- [x] `public/js/api.js`: wrapper `fetch` (JSON, credenciales de sesión, manejo de errores, helpers de badges/fechas/SLA/toasts).
+- [x] Auth front: login, guardar estado de sesión, protección de páginas, logout y visibilidad por rol (`data-admin-only` / `data-final-only`).
+- [x] Activos front: CRUD vía API, búsqueda por código, QR (ver, descargar, regenerar), borrado bloqueado si tiene tickets.
+- [x] Tickets front: listar/filtrar/paginar, búsqueda HID, crear, asignar técnico, cambiar estado, agregar comentarios (async).
+- [x] Dashboard front: consumir endpoints de agregación y renderizar 3 gráficos (Chart.js) con datos en vivo.
+- [x] Semáforo SLA en listado/detalle (verde/amarillo/rojo) y banner de cumplimiento.
+- [x] `scan.html`: búsqueda por `?codigo=`, historial del activo y creación de ticket con redirección al detalle.
+- [x] Pruebas en navegador: login admin/usuario final, creación de ticket, comentarios, cambio de estado, asignación, CRUD de activos, QR y borrado protegido.
+- [x] Lighthouse 100 en accesibilidad, buenas prácticas y SEO en index, dashboard, tickets, activos, detalle y scan.
 - [ ] **STOP / PRUEBA 5:** usuario prueba flujo completo en navegador.
 
 ### FASE 6 — QR (requisito clave) + PDF

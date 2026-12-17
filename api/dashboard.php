@@ -29,15 +29,15 @@ if (!in_array($periodo, ['mes', 'semana'], true)) {
 
 $estadoLabels = [
     'abierto' => 'Abierto',
-    'en_proceso' => 'En Proceso',
+    'en_proceso' => 'En proceso',
     'resuelto' => 'Resuelto',
     'cerrado' => 'Cerrado',
 ];
 $estadoColors = [
-    'abierto' => '#0d6efd',
-    'en_proceso' => '#ffc107',
-    'resuelto' => '#198754',
-    'cerrado' => '#6c757d',
+    'abierto' => '#85d5f6',
+    'en_proceso' => '#bcfb89',
+    'resuelto' => '#05c274',
+    'cerrado' => '#6b8f88',
 ];
 
 function porcentaje(int $parte, int $total): float

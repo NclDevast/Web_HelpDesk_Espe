@@ -28,8 +28,8 @@
 
   <!-- Estado de sesión -->
   <div class="d-flex align-items-center justify-content-between bg-white border rounded-3 px-3 py-2 mb-3" style="font-size:.76rem;">
-    <span class="text-muted"><i class="bi bi-person-circle me-1"></i>Sesión: <strong class="text-dark">Usuario Final</strong></span>
-    <a href="index.html" class="text-decoration-none" style="color:#b02a37;font-size:.72rem;"><i class="bi bi-box-arrow-right me-1"></i>Salir</a>
+    <span class="text-muted"><i class="bi bi-person-circle me-1"></i>Sesión: <strong class="text-dark" data-user-name>Usuario</strong></span>
+    <a href="index.html" class="text-decoration-none" style="color:#b02a37;font-size:.72rem;" data-logout><i class="bi bi-box-arrow-right me-1"></i>Salir</a>
   </div>
 
   <!-- Resultado del QR: activo identificado -->
@@ -43,18 +43,18 @@
         <div class="d-flex gap-3">
           <div class="kpi-icon" style="--kpi-color:#05c274;--kpi-soft:#e6faee;"><i class="bi bi-laptop"></i></div>
           <div class="flex-grow-1">
-            <div class="fw-bold" style="font-size:1.05rem;"><span id="scanAssetCode">ACT-LAB01-001</span></div>
-            <div class="text-muted" style="font-size:.78rem;">Laptop · Dell Latitude 3420</div>
+            <div class="fw-bold" id="scanAssetCode" style="font-size:1.05rem;">—</div>
+            <div class="text-muted" id="scanAssetType" style="font-size:.78rem;">—</div>
             <div class="d-flex flex-wrap gap-2 mt-2">
-              <span class="chip"><i class="bi bi-geo-alt"></i> Laboratorio 1</span>
-              <span class="chip"><i class="bi bi-check2-circle"></i> Operativo</span>
+              <span class="chip"><i class="bi bi-geo-alt"></i> <span id="scanAssetLocation">—</span></span>
+              <span class="chip" id="scanAssetEstado">—</span>
             </div>
           </div>
         </div>
         <hr>
         <div class="d-flex justify-content-between align-items-center" style="font-size:.76rem;">
-          <span class="text-muted"><i class="bi bi-clock-history me-1"></i>2 tickets previos</span>
-          <span class="badge-soft estado-resuelto">Último: resuelto</span>
+          <span class="text-muted"><i class="bi bi-clock-history me-1"></i><span id="scanHistory">0 tickets previos</span></span>
+          <span id="scanLast" class="d-none">—</span>
         </div>
       </div>
     </div>
@@ -65,7 +65,8 @@
         <div class="card-subtitle">Completa los datos y envía el ticket</div>
       </div>
       <div class="card-body">
-        <form data-mock="Maqueta: el ticket se creará con POST /api/tickets.php en la Fase 5.">
+        <form id="scanReportForm">
+          <div id="scanFormError" class="alert alert-danger d-none py-2 px-3" role="alert" style="font-size:.8rem;"></div>
           <div class="mb-3">
             <label class="form-label" for="scanTitulo">¿Qué ocurre? *</label>
             <input id="scanTitulo" class="form-control" placeholder="Ej. El equipo no enciende" maxlength="200" required>
@@ -92,7 +93,7 @@
       </div>
     </div>
 
-    <button class="btn btn-light border w-100 mt-3" onclick="hdResetScan();">
+    <button class="btn btn-light border w-100 mt-3" type="button" id="scanReset">
       <i class="bi bi-arrow-repeat me-1"></i> Escanear otro activo
     </button>
   </div>
@@ -110,10 +111,10 @@
           <div>
             <i class="bi bi-qr-code-scan" style="font-size:2.2rem;color:#9fc4b8;"></i>
             <div class="fw-semibold mt-2" style="font-size:.85rem;">Vista previa de la cámara</div>
-            <div style="font-size:.72rem;">En la Fase 6 se activa la lectura real con html5-qrcode.</div>
+            <div style="font-size:.72rem;">La lectura real con html5-qrcode se activa en la Fase 6.</div>
           </div>
         </div>
-        <button class="btn btn-primary w-100 py-2" data-mock-action="Maqueta: la cámara se habilitará en la Fase 6 (requiere HTTPS o localhost).">
+        <button class="btn btn-primary w-100 py-2" type="button" id="btnCamera">
           <i class="bi bi-camera-video me-1"></i> Activar cámara
         </button>
         <div class="alert alert-light border mt-3 mb-0 py-2" style="font-size:.72rem;">
@@ -159,6 +160,8 @@
 </main>
 
 <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="js/mock.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/scan.js"></script>
 </body>
 </html>

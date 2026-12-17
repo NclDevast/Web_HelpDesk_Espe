@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -56,7 +56,7 @@
           <div class="d-flex justify-content-between"><span>3 cumplidos</span><span>3 incumplidos</span></div>
         </div>
         <div class="px-4 pb-4" style="font-size:.66rem;color:#7a9c94;">
-          <i class="bi bi-hdd-network me-1"></i> Datos de ejemplo · Fase 4
+          <i class="bi bi-hdd-network me-1"></i> Datos en vivo · MongoDB
         </div>
       </div>
     </div>
@@ -72,16 +72,16 @@
         <h1 class="page-title">Gestión de activos</h1>
         <div class="page-subtitle">Inventario de equipos y códigos QR</div>
       </div>
-      <form class="search-box d-none d-md-block" data-mock-filter>
+      <form id="assetsSearchForm" class="search-box d-none d-md-block">
         <i class="bi bi-search"></i>
         <input type="search" class="form-control form-control-sm" placeholder="Buscar activo…" aria-label="Buscar activo">
       </form>
       <div class="dropdown">
         <button class="btn btn-light border d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <span class="avatar">AT</span>
+          <span class="avatar" data-user-initials>AT</span>
           <span class="d-none d-sm-block text-start lh-1">
-            <span class="d-block fw-semibold" style="font-size:.78rem;">Admin Técnico</span>
-            <span class="text-muted" style="font-size:.66rem;">admin_tecnico</span>
+            <span class="d-block fw-semibold" data-user-name style="font-size:.78rem;">Admin Técnico</span>
+            <span class="text-muted" data-user-role style="font-size:.66rem;">admin_tecnico</span>
           </span>
           <i class="bi bi-chevron-down text-muted" style="font-size:.7rem;"></i>
         </button>
@@ -89,7 +89,7 @@
           <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
           <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Configuración</a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="index.html"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+          <li><a class="dropdown-item text-danger" href="index.html" data-logout><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
         </ul>
       </div>
     </header>
@@ -99,11 +99,11 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
           <h2 class="fw-bold mb-1" style="font-size:1.18rem;">Inventario</h2>
-          <p class="text-muted mb-0" style="font-size:.8rem;">10 activos registrados · cada equipo tiene su código QR único.</p>
+          <p class="text-muted mb-0" id="activosSummaryText" style="font-size:.8rem;">Cargando inventario…</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <a href="scan.html" class="btn btn-light border"><i class="bi bi-qr-code-scan me-1"></i> Escanear QR</a>
-          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#activoModal">
+          <button class="btn btn-primary" id="btnNewAsset" type="button" data-admin-only>
             <i class="bi bi-plus-lg me-1"></i> Nuevo activo
           </button>
         </div>
@@ -116,7 +116,7 @@
             <div class="kpi-icon" style="--kpi-color:#05c274;--kpi-soft:#e6faee;"><i class="bi bi-pc-display"></i></div>
             <div>
               <div class="kpi-label">Total activos</div>
-              <div class="fw-bold" style="font-size:1.2rem;">10</div>
+              <div class="fw-bold" id="assetTotal" style="font-size:1.2rem;">—</div>
             </div>
           </div>
         </div>
@@ -125,7 +125,7 @@
             <div class="kpi-icon" style="--kpi-color:#05c274;--kpi-soft:#e3fbee;"><i class="bi bi-check2-circle"></i></div>
             <div>
               <div class="kpi-label">Operativos</div>
-              <div class="fw-bold" style="font-size:1.2rem;">8</div>
+              <div class="fw-bold" id="assetOperativos" style="font-size:1.2rem;">—</div>
             </div>
           </div>
         </div>
@@ -134,7 +134,7 @@
             <div class="kpi-icon" style="--kpi-color:#e0a11b;--kpi-soft:#fff3df;"><i class="bi bi-tools"></i></div>
             <div>
               <div class="kpi-label">En mantenimiento</div>
-              <div class="fw-bold" style="font-size:1.2rem;">2</div>
+              <div class="fw-bold" id="assetMantenimiento" style="font-size:1.2rem;">—</div>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@
       <!-- Filtros -->
       <div class="card mb-3">
         <div class="card-body py-3">
-          <form class="row g-2 align-items-end" data-mock-filter>
+          <form class="row g-2 align-items-end" id="activosFilterForm">
             <div class="col-md-4">
               <label class="form-label" for="filtroTexto">Buscar</label>
               <div class="search-box" style="max-width:none;">
@@ -166,9 +166,9 @@
               <label class="form-label" for="filtroEstado">Estado</label>
               <select id="filtroEstado" class="form-select form-select-sm">
                 <option value="">Todos</option>
-                <option>Operativo</option>
-                <option>Mantenimiento</option>
-                <option>Baja</option>
+                <option value="activo">Operativo</option>
+                <option value="mantenimiento">Mantenimiento</option>
+                <option value="baja">Baja</option>
               </select>
             </div>
             <div class="col-md-4 d-flex gap-2">
@@ -186,7 +186,7 @@
             <div>Listado de activos</div>
             <div class="card-subtitle">Haz clic en el QR para verlo o descargarlo</div>
           </div>
-          <span class="chip"><i class="bi bi-database"></i> 10 registros</span>
+          <span class="chip"><i class="bi bi-database"></i> <span id="activosCount">— registros</span></span>
         </div>
 
         <div class="table-responsive">
@@ -202,317 +202,15 @@
                 <th class="text-end">Acciones</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-laptop"></i></span>
-                    <div>
-                      <span class="asset-code">ACT-LAB01-001</span>
-                      <div class="text-muted" style="font-size:.7rem;">Laptop</div>
-                    </div>
-                  </div>
-                </td>
-                <td>Dell / Latitude 3420</td>
-                <td class="text-muted" style="font-size:.78rem;">DL-3420-8841</td>
-                <td>Laboratorio 1</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><a href="tickets.html" class="badge-soft estado-abierto text-decoration-none">2 tickets</a></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR"
-                            data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-LAB01-001" data-qr-tipo="Laptop · Dell Latitude 3420" data-qr-ubicacion="Laboratorio 1">
-                      <i class="bi bi-qr-code"></i>
-                    </button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#qrModal"
-                               data-qr-code="ACT-LAB01-001" data-qr-tipo="Laptop · Dell Latitude 3420" data-qr-ubicacion="Laboratorio 1"><i class="bi bi-qr-code me-2"></i>Ver QR</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-laptop"></i></span>
-                    <div><span class="asset-code">ACT-LAB01-002</span><div class="text-muted" style="font-size:.7rem;">Laptop</div></div>
-                  </div>
-                </td>
-                <td>HP / ProBook 450 G9</td>
-                <td class="text-muted" style="font-size:.78rem;">HP-450-1192</td>
-                <td>Laboratorio 1</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-en_proceso">1 ticket</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-LAB01-002" data-qr-tipo="Laptop · HP ProBook 450 G9" data-qr-ubicacion="Laboratorio 1"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#fff3df;color:#9a5b00;border-radius:10px;width:34px;height:34px;"><i class="bi bi-projector"></i></span>
-                    <div><span class="asset-code">ACT-LAB02-003</span><div class="text-muted" style="font-size:.7rem;">Proyector</div></div>
-                  </div>
-                </td>
-                <td>Epson / PowerLite X49</td>
-                <td class="text-muted" style="font-size:.78rem;">EP-X49-5530</td>
-                <td>Laboratorio 2</td>
-                <td><span class="badge-soft estado-en_proceso">Mantenimiento</span></td>
-                <td><span class="badge-soft estado-abierto">2 tickets</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-LAB02-003" data-qr-tipo="Proyector · Epson PowerLite X49" data-qr-ubicacion="Laboratorio 2"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-printer"></i></span>
-                    <div><span class="asset-code">ACT-LAB02-004</span><div class="text-muted" style="font-size:.7rem;">Impresora</div></div>
-                  </div>
-                </td>
-                <td>HP / LaserJet M404dn</td>
-                <td class="text-muted" style="font-size:.78rem;">HP-M404-7712</td>
-                <td>Laboratorio 2</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-resuelto">1 ticket</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-LAB02-004" data-qr-tipo="Impresora · HP LaserJet M404dn" data-qr-ubicacion="Laboratorio 2"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-laptop"></i></span>
-                    <div><span class="asset-code">ACT-OFI-005</span><div class="text-muted" style="font-size:.7rem;">Laptop</div></div>
-                  </div>
-                </td>
-                <td>Lenovo / ThinkPad E14</td>
-                <td class="text-muted" style="font-size:.78rem;">LN-E14-3305</td>
-                <td>Oficina Administrativa</td>
-                <td><span class="badge-soft estado-en_proceso">Mantenimiento</span></td>
-                <td><span class="badge-soft estado-abierto">2 tickets</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-OFI-005" data-qr-tipo="Laptop · Lenovo ThinkPad E14" data-qr-ubicacion="Oficina Administrativa"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-printer"></i></span>
-                    <div><span class="asset-code">ACT-OFI-006</span><div class="text-muted" style="font-size:.7rem;">Impresora</div></div>
-                  </div>
-                </td>
-                <td>Canon / imageRUNNER 1643</td>
-                <td class="text-muted" style="font-size:.78rem;">CN-1643-2208</td>
-                <td>Oficina Administrativa</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-abierto">1 ticket</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-OFI-006" data-qr-tipo="Impresora · Canon imageRUNNER 1643" data-qr-ubicacion="Oficina Administrativa"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e3fbee;color:#056b48;border-radius:10px;width:34px;height:34px;"><i class="bi bi-ethernet"></i></span>
-                    <div><span class="asset-code">ACT-RED-007</span><div class="text-muted" style="font-size:.7rem;">Switch</div></div>
-                  </div>
-                </td>
-                <td>TP-Link / TL-SG1024</td>
-                <td class="text-muted" style="font-size:.78rem;">TP-1024-9911</td>
-                <td>Laboratorio 1 · Rack</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-abierto">2 tickets</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-RED-007" data-qr-tipo="Switch · TP-Link TL-SG1024" data-qr-ubicacion="Laboratorio 1 · Rack"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e3fbee;color:#056b48;border-radius:10px;width:34px;height:34px;"><i class="bi bi-ethernet"></i></span>
-                    <div><span class="asset-code">ACT-RED-008</span><div class="text-muted" style="font-size:.7rem;">Switch</div></div>
-                  </div>
-                </td>
-                <td>Cisco / SG250-24</td>
-                <td class="text-muted" style="font-size:.78rem;">CS-250-4402</td>
-                <td>Laboratorio 2 · Rack</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-en_proceso">1 ticket</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-RED-008" data-qr-tipo="Switch · Cisco SG250-24" data-qr-ubicacion="Laboratorio 2 · Rack"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#fff3df;color:#9a5b00;border-radius:10px;width:34px;height:34px;"><i class="bi bi-projector"></i></span>
-                    <div><span class="asset-code">ACT-AULA-009</span><div class="text-muted" style="font-size:.7rem;">Proyector</div></div>
-                  </div>
-                </td>
-                <td>BenQ / MX560</td>
-                <td class="text-muted" style="font-size:.78rem;">BQ-560-6612</td>
-                <td>Aula 9</td>
-                <td><span class="badge-soft estado-resuelto">Operativo</span></td>
-                <td><span class="badge-soft estado-abierto">2 tickets</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-AULA-009" data-qr-tipo="Proyector · BenQ MX560" data-qr-ubicacion="Aula 9"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar" style="background:#e6faee;color:#05c274;border-radius:10px;width:34px;height:34px;"><i class="bi bi-laptop"></i></span>
-                    <div><span class="asset-code">ACT-LAB03-010</span><div class="text-muted" style="font-size:.7rem;">Laptop</div></div>
-                  </div>
-                </td>
-                <td>HP / EliteBook 840 G8</td>
-                <td class="text-muted" style="font-size:.78rem;">HP-840-2087</td>
-                <td>Laboratorio 3</td>
-                <td><span class="badge-soft estado-cerrado">Baja</span></td>
-                <td><span class="badge-soft estado-cerrado">1 ticket</span></td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button class="btn btn-sm btn-soft" title="Ver QR" data-bs-toggle="modal" data-bs-target="#qrModal"
-                            data-qr-code="ACT-LAB03-010" data-qr-tipo="Laptop · HP EliteBook 840 G8" data-qr-ubicacion="Laboratorio 3"><i class="bi bi-qr-code"></i></button>
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del activo"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#activoModal"><i class="bi bi-pencil me-2"></i>Editar</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-clock-history me-2"></i>Historial</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Eliminar</a></li>
-                      </ul>
-                    </div>
-                  </div>
-                </td>
-              </tr>
+            <tbody id="activosBody">
+              <tr><td colspan="7"><div class="empty-state"><i class="bi bi-hourglass-split"></i><div>Cargando activos…</div></div></td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size:.74rem;color:#5f7c76;">
-          <span>Mostrando 10 activos</span>
-          <nav aria-label="Paginación de activos">
-            <ul class="pagination pagination-sm mb-0">
-              <li class="page-item disabled"><a class="page-link" href="#">Anterior</a></li>
-              <li class="page-item active"><a class="page-link" href="#">1</a></li>
-              <li class="page-item disabled"><a class="page-link" href="#">Siguiente</a></li>
-            </ul>
-          </nav>
+          <span id="activosFooter">Cargando…</span>
+          <nav aria-label="Paginación de activos" id="activosPagination"></nav>
         </div>
       </div>
 
@@ -520,7 +218,7 @@
 
     <footer class="page-footer d-flex flex-wrap justify-content-between gap-2">
       <span>© 2026 HelpDesk ESPE · Proyecto de Aplicaciones Web</span>
-      <span><i class="bi bi-database me-1"></i> MongoDB · datos de ejemplo</span>
+      <span><i class="bi bi-database me-1"></i> MongoDB · datos en vivo</span>
     </footer>
   </div>
 </div>
@@ -536,8 +234,10 @@
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
-      <form data-mock="Maqueta: el activo se guardará con POST /api/activos.php en la Fase 5.">
+      <form id="activoForm">
         <div class="modal-body">
+          <div id="activoFormError" class="alert alert-danger d-none py-2 px-3" role="alert" style="font-size:.8rem;"></div>
+          <input type="hidden" id="activoId">
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label" for="activoCodigo">Código</label>
@@ -559,9 +259,9 @@
             <div class="col-md-4">
               <label class="form-label" for="activoEstado">Estado *</label>
               <select id="activoEstado" class="form-select" required>
-                <option>Operativo</option>
-                <option>Mantenimiento</option>
-                <option>Baja</option>
+                <option value="activo">Operativo</option>
+                <option value="mantenimiento">Mantenimiento</option>
+                <option value="baja">Baja</option>
               </select>
             </div>
             <div class="col-md-6">
@@ -583,6 +283,7 @@
             <div class="col-12">
               <label class="form-label" for="activoNotas">Observaciones</label>
               <textarea id="activoNotas" class="form-control" rows="2" placeholder="Detalles adicionales del equipo…"></textarea>
+              <div class="form-text">Las observaciones no se almacenan en esta versión del inventario.</div>
             </div>
           </div>
         </div>
@@ -610,12 +311,12 @@
         <img id="qrModalImage" class="qr-preview mb-3" src="uploads/qr/ACT-LAB01-001.png" alt="Código QR del activo">
         <div class="fw-bold" id="qrModalCode" style="font-size:1.05rem;">ACT-LAB01-001</div>
         <div class="text-muted" id="qrModalMeta" style="font-size:.78rem;">Laptop · Laboratorio 1</div>
-        <div class="chip mt-3"><i class="bi bi-link-45deg"></i> scan.html?codigo=ACT-LAB01-001</div>
+        <div class="chip mt-3" id="qrModalChip"><i class="bi bi-link-45deg"></i> —</div>
       </div>
       <div class="modal-footer justify-content-between">
         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cerrar</button>
         <div class="d-flex gap-2">
-          <button class="btn btn-light border" data-mock-action="Se enviará a imprimir el QR (demostración)."><i class="bi bi-printer me-1"></i> Imprimir</button>
+          <button class="btn btn-light border" id="qrRegenerate" type="button" data-admin-only><i class="bi bi-arrow-repeat me-1"></i> Regenerar</button>
           <a id="qrModalLink" class="btn btn-primary" href="uploads/qr/ACT-LAB01-001.png" download><i class="bi bi-download me-1"></i> Descargar</a>
         </div>
       </div>
@@ -632,17 +333,20 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body" style="font-size:.85rem;">
-        ¿Seguro que deseas eliminar este activo? Si tiene tickets asociados, la API bloqueará la operación salvo que se fuerce.
+        <p class="mb-2">¿Seguro que deseas eliminar <strong id="deleteAssetCode">este activo</strong>?</p>
+        <div id="deleteWarning" class="alert alert-warning d-none py-2 px-3 mb-0" role="alert" style="font-size:.78rem;"></div>
       </div>
       <div class="modal-footer border-0 pt-0">
         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-danger" data-mock-action="Maqueta: DELETE /api/activos.php se conectará en la Fase 5."><i class="bi bi-trash me-1"></i> Eliminar</button>
+        <button type="button" class="btn btn-danger" id="deleteConfirm"><i class="bi bi-trash me-1"></i> Eliminar</button>
       </div>
     </div>
   </div>
 </div>
 
 <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="js/mock.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/activos.js"></script>
 </body>
 </html>
